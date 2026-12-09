@@ -1,23 +1,25 @@
 [build]
-  # No build command needed - serve static files as-is
-  command = ""
-  publish = "."
+  command = "pnpm install --frozen-lockfile && pnpm build"
+  publish = "dist"
 
-# Configure Netlify Functions
 [functions]
   directory = "api"
 
-# Environment variables
 [build.environment]
-  NODE_VERSION = "18"
+  NODE_VERSION = "22"
+  PNPM_FLAGS = "--shamefully-hoist=false"
 
-# Security: Configure secrets scanning
 [build.processing.security]
-  # Scan for secrets by default, but omit markdown documentation files
-  omitPaths = ["*.md", "FIREBASE-*", "DISCORD-*", "SOLUCION-*", "SETUP-*"]
+  omitPaths = ["docs/*.md", "README.md", ".env.example"]
 
-# Redirects for API
+# Proxy /api/* to Netlify Serverless Functions
 [[redirects]]
   from = "/api/*"
   to = "/.netlify/functions/:splat"
+  status = 200
+
+# SPA fallback for React Router
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
   status = 200
